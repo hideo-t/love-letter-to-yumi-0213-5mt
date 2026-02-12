@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <title>愛する由美へ - 2026.2.13</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
+            color: #333;
+        }
+        
+        .app-container {
+            max-width: 400px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: #fff;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        
+        .chapter {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        .chapter.active {
+            display: flex;
+        }
+        
+        .chapter-overlay {
+            background: rgba(0, 0, 0, 0.6);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .chapter-content {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px 20px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 320px;
+            width: 100%;
+        }
+        
+        .chapter-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #d63384;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .chapter-text {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            color: #444;
+        }
+        
+        .era-text {
+            font-size: 14px;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 15px;
+            border-left: 3px solid #d63384;
+            padding-left: 10px;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .choice-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(238, 90, 111, 0.3);
+        }
+        
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(238, 90, 111, 0.4);
+        }
+        
+        .next-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(68, 160, 141, 0.3);
+        }
+        
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(68, 160, 141, 0.4);
+        }
+        
+        .fade-in {
+            animation: fadeIn 2s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .special-moment {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .special-moment .chapter-content {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .special-moment .chapter-title {
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .special-moment .chapter-text {
+            color: #f8f9fa;
+        }
+        
+        .timeline-item {
+            background: rgba(255, 255, 255, 0.9);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #d63384;
+            font-size: 14px;
+        }
+        
+        .year-highlight {
+            font-weight: bold;
+            color: #d63384;
+            font-size: 18px;
+        }
+        
+        .image-slideshow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .slide-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+        }
+        
+        .slide-image.active {
+            opacity: 1;
+        }
+    
+/* ===== v1.4 チャプター表示修正 + モバイル最適化 ===== */
+.chapter {
+    display: none !important;
+    opacity: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
+}
+.chapter.active {
+    display: flex !important;
+    opacity: 1;
+    transform: translateY(0);
+    animation: chapterFadeIn 0.8s ease-out;
+}
+.chapter.hidden { display: none !important; }
+@keyframes chapterFadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+html { height: -webkit-fill-available; }
+body {
+    min-height: 100vh; min-height: -webkit-fill-available;
+    -webkit-text-size-adjust: 100%;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+button, .choice-btn, .next-btn {
+    -webkit-tap-highlight-color: rgba(255,215,0,0.3);
+    touch-action: manipulation;
+    -webkit-appearance: none; cursor: pointer;
+}
+button:active, .choice-btn:active, .next-btn:active {
+    opacity: 0.8 !important; transform: scale(0.96) !important;
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .choice-btn { background: rgba(40,40,60,0.85) !important; }
+}
+.chapter-image { background: rgba(255,255,255,0.05); }
+@media (orientation: landscape) and (max-height: 500px) {
+    .chapter, .chapter.active { min-height: auto !important; padding: 15px; }
+    .chapter-image, .image-fallback { max-height: 200px; height: auto; }
+}
+@media (max-width: 375px) {
+    .chapter-content { max-width: 300px; }
+    .main-title { font-size: 26px !important; }
+    .chapter-title { font-size: 20px !important; }
+    .chapter-text { font-size: 15px !important; line-height: 2.0 !important; }
+    .choice-btn { padding: 12px 16px !important; font-size: 14px !important; }
+    .next-btn { padding: 15px 35px !important; font-size: 16px !important; }
+    .chapter-image, .image-fallback { height: 300px; }
+}
+@media (max-width: 320px) {
+    .chapter-content { max-width: 280px; }
+    .chapter-image, .image-fallback { height: 250px; max-width: 260px; }
+}
+
+</style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Chapter 1: Opening -->
+        <div class="chapter active" id="chapter-1" style="background-image: url('assets/illustrations/stories/candles.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">2026年2月13日</div>
+                    <div class="chapter-text">
+                        誕生日おめでとう。<br><br>
+                        今日は、<br>
+                        君の人生を、<br>
+                        少しだけ振り返らせてください。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('そうだったね')">そうだったね</button>
+                        <button class="choice-btn" onclick="showResponse('ちょっと照れる')">ちょっと照れる</button>
+                        <button class="choice-btn" onclick="showResponse('続きを見る')">続きを見る</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 2: Birth Year 1970 -->
+        <div class="chapter" id="chapter-2" style="background-image: url('assets/illustrations/stories/1970-birth.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">昭和45年（1970年）</div>
+                    <div class="era-text">
+                        大阪万博の年。<br>
+                        日本が未来に向かって輝いていた頃。
+                    </div>
+                    <div class="chapter-text">
+                        そんな年に、君は生まれた。<br><br>
+                        お父さん宏さんと、<br>
+                        お母さんよしいさんの<br>
+                        長女として。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('そんな時代だったね')">そんな時代だったね</button>
+                        <button class="choice-btn" onclick="showResponse('知らなかった')">知らなかった</button>
+                        <button class="choice-btn" onclick="showResponse('もう少し聞きたい')">もう少し聞きたい</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 3: Big Sister -->
+        <div class="chapter" id="chapter-3" style="background-image: url('assets/illustrations/stories/big-sister.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">優しいお姉ちゃん</div>
+                    <div class="chapter-text">
+                        弟二人が生まれて、<br><br>
+                        小さな手を握りながら、<br>
+                        君は自然と"お姉ちゃん"になった。<br><br>
+                        優しくて、面倒見がよくて。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('そうだった')">そうだった</button>
+                        <button class="choice-btn" onclick="showResponse('忘れてた')">忘れてた</button>
+                        <button class="choice-btn" onclick="showResponse('懐かしい')">懐かしい</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 4: Elementary School 1977 -->
+        <div class="chapter" id="chapter-4" style="background-image: url('assets/illustrations/stories/elementary-1977.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">昭和52年（1977年）小学校入学</div>
+                    <div class="era-text">
+                        ファミコンがまだ無い時代。<br>
+                        ランドセルは重くて、でも誇らしかった。
+                    </div>
+                    <div class="chapter-text">
+                        桜の下で、<br>
+                        新しいランドセルを背負って。<br><br>
+                        弟たちと一緒に遊んだ日々。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('懐かしいね')">懐かしいね</button>
+                        <button class="choice-btn" onclick="showResponse('かわいかったよね')">かわいかったよね</button>
+                        <button class="choice-btn" onclick="showResponse('ちょっと忘れてた')">ちょっと忘れてた</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 5: Middle School 1983 -->
+        <div class="chapter" id="chapter-5" style="background-image: url('assets/illustrations/stories/middle-school-1983.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">昭和58年（1983年）長沼中学校</div>
+                    <div class="era-text">
+                        セピア色の教室。<br>
+                        窓の外の光。
+                    </div>
+                    <div class="chapter-text">
+                        木の机に向かって、<br>
+                        一生懸命勉強していた君。<br><br>
+                        青春の始まり。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('そうだった')">そうだった</button>
+                        <button class="choice-btn" onclick="showResponse('懐かしい教室')">懐かしい教室</button>
+                        <button class="choice-btn" onclick="showResponse('頑張ってたね')">頑張ってたね</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 6: High School 1986 -->
+        <div class="chapter" id="chapter-6" style="background-image: url('assets/illustrations/stories/high-school-1986.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">昭和61年（1986年）須賀川女子高</div>
+                    <div class="era-text">
+                        バスに揺られて通学。<br>
+                        部活動、バレー。
+                    </div>
+                    <div class="chapter-text">
+                        体育館に響くボールの音。<br><br>
+                        仲間たちと汗を流した日々。<br><br>
+                        青春真っ只中だったね。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('頑張ってた')">頑張ってた</button>
+                        <button class="choice-btn" onclick="showResponse('懐かしい部活')">懐かしい部活</button>
+                        <button class="choice-btn" onclick="showResponse('楽しかった')">楽しかった</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 7: College 1988 -->
+        <div class="chapter" id="chapter-7" style="background-image: url('assets/illustrations/stories/college-1988.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">昭和63年（1988年）宮城学院女子大学</div>
+                    <div class="era-text">
+                        保育課で、未来の子どもたちを思い描いていたね。
+                    </div>
+                    <div class="chapter-text">
+                        緑のキャンパスで、<br>
+                        友達と過ごした時間。<br><br>
+                        将来への夢を膨らませていた。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('そうだった')">そうだった</button>
+                        <button class="choice-btn" onclick="showResponse('夢があった')">夢があった</button>
+                        <button class="choice-btn" onclick="showResponse('楽しい大学生活')">楽しい大学生活</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 8: Meeting (Special Moment) -->
+        <div class="chapter special-moment" id="chapter-8" style="background-image: url('assets/illustrations/stories/gas-station-meeting.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">平成2年2月</div>
+                    <div class="chapter-text">
+                        そして、<br><br>
+                        じゃーん。<br><br>
+                        <strong>君と、俺が出会った。</strong><br><br>
+                        コスモ石油の夜。<br>
+                        運命が始まった瞬間。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('運命だったね')">運命だったね</button>
+                        <button class="choice-btn" onclick="showResponse('覚えてる')">覚えてる</button>
+                        <button class="choice-btn" onclick="showResponse('懐かしい')">懐かしい</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 9: First Dates -->
+        <div class="chapter" id="chapter-9">
+            <div class="image-slideshow">
+                <div class="slide-image active" style="background-image: url('assets/illustrations/stories/zoo-date.png')"></div>
+                <div class="slide-image" style="background-image: url('assets/illustrations/stories/skating-date.png')"></div>
+            </div>
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">初デート</div>
+                    <div class="chapter-text">
+                        動物園で、<br>
+                        スケートリンクで。<br><br>
+                        ドキドキしながら過ごした<br>
+                        特別な時間。<br><br>
+                        あの頃の気持ち、覚えてる？
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('ドキドキしたね')">ドキドキしたね</button>
+                        <button class="choice-btn" onclick="showResponse('楽しかった')">楽しかった</button>
+                        <button class="choice-btn" onclick="showResponse('初々しかった')">初々しかった</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 10: Long Distance Love -->
+        <div class="chapter" id="chapter-10">
+            <div class="image-slideshow">
+                <div class="slide-image active" style="background-image: url('assets/illustrations/stories/car-drive.png')"></div>
+                <div class="slide-image" style="background-image: url('assets/illustrations/stories/cassette-music.png')"></div>
+                <div class="slide-image" style="background-image: url('assets/illustrations/stories/ocean-drive.png')"></div>
+            </div>
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">平成2年4月 就職</div>
+                    <div class="era-text">
+                        仙台と福島。<br>
+                        長距離恋愛。
+                    </div>
+                    <div class="chapter-text">
+                        会える時間が宝物だった。<br><br>
+                        海、山、川、ドライブ。<br>
+                        カセット、CDと一緒に。<br><br>
+                        楽しい時間を重ねて。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('宝物の時間')">宝物の時間</button>
+                        <button class="choice-btn" onclick="showResponse('楽しかった')">楽しかった</button>
+                        <button class="choice-btn" onclick="showResponse('頑張ったね')">頑張ったね</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 11: Father's Death (Emotional Low) -->
+        <div class="chapter special-moment" id="chapter-11" style="background-image: url('assets/illustrations/stories/father-death.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">平成5年7月20日</div>
+                    <div class="chapter-text">
+                        父 宏夫 突然死。<br><br>
+                        呆然と立ち尽くしていた俺を、<br><br>
+                        そばで支えてくれたのは、<br>
+                        <strong>君だった。</strong><br><br>
+                        その優しさを、<br>
+                        一生忘れない。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('そばにいたね')">そばにいたね</button>
+                        <button class="choice-btn" onclick="showResponse('覚えてる')">覚えてる</button>
+                        <button class="choice-btn" onclick="showResponse('あの時はつらかった')">あの時はつらかった</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 12: Marriage -->
+        <div class="chapter special-moment" id="chapter-12">
+            <div class="image-slideshow">
+                <div class="slide-image active" style="background-image: url('assets/illustrations/stories/wedding-chapel.png')"></div>
+                <div class="slide-image" style="background-image: url('assets/illustrations/stories/hawaii-honeymoon.png')"></div>
+            </div>
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">平成7年11月3日 結婚</div>
+                    <div class="era-text">
+                        悲しみを乗り越え、<br>
+                        新しい人生を歩み始めた。
+                    </div>
+                    <div class="chapter-text">
+                        サンルート白河で誓いを立てて。<br><br>
+                        ハワイの青い空の下で、<br>
+                        新婚旅行。<br><br>
+                        幸せな時間が始まった。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('幸せだったね')">幸せだったね</button>
+                        <button class="choice-btn" onclick="showResponse('美しい結婚式')">美しい結婚式</button>
+                        <button class="choice-btn" onclick="showResponse('新しいスタート')">新しいスタート</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 13: First Daughter -->
+        <div class="chapter" id="chapter-13" style="background-image: url('assets/illustrations/stories/daughter-birth-1997.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">平成9年4月18日</div>
+                    <div class="chapter-text">
+                        長女 奈央 誕生。<br>
+                        同時に新築・引っ越し。<br><br>
+                        桜の季節に生まれた娘。<br><br>
+                        名前は、パソコンで決めたね。<br><br>
+                        保育所の送り迎え、<br>
+                        夜泣きのドライブ。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('可愛かった')">可愛かった</button>
+                        <button class="choice-btn" onclick="showResponse('大変だった')">大変だった</button>
+                        <button class="choice-btn" onclick="showResponse('幸せだった')">幸せだった</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 14: Second Daughter -->
+        <div class="chapter" id="chapter-14" style="background-image: url('assets/illustrations/stories/daughter-birth-2004.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">平成16年1月3日</div>
+                    <div class="chapter-text">
+                        次女 美久 誕生。<br><br>
+                        お正月、冬の寒さの中で、<br>
+                        家族に新しい光が。<br><br>
+                        みんなが喜んだ、<br>
+                        特別な新年。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('嬉しかった')">嬉しかった</button>
+                        <button class="choice-btn" onclick="showResponse('家族が増えた')">家族が増えた</button>
+                        <button class="choice-btn" onclick="showResponse('特別なお正月')">特別なお正月</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 15: Child Rearing Timeline -->
+        <div class="chapter" id="chapter-15" style="background-image: url('assets/illustrations/stories/family-timeline.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">子育ての日々</div>
+                    <div class="timeline-item">
+                        <span class="year-highlight">2003年</span> 奈央 小学校入学
+                    </div>
+                    <div class="timeline-item">
+                        <span class="year-highlight">2009年</span> 奈央 中学校入学
+                    </div>
+                    <div class="timeline-item">
+                        <span class="year-highlight">2010年</span> 美久 小学校入学
+                    </div>
+                    <div class="timeline-item">
+                        <span class="year-highlight">2012年</span> 奈央 高校入学
+                    </div>
+                    <div class="timeline-item">
+                        <span class="year-highlight">2016年</span> 美久 中学校入学
+                    </div>
+                    <div class="chapter-text">
+                        幾多の苦難、喜び、成長。<br>
+                        二人で支え合った子育て。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('頑張ったね')">頑張ったね</button>
+                        <button class="choice-btn" onclick="showResponse('大変だった')">大変だった</button>
+                        <button class="choice-btn" onclick="showResponse('幸せな時間')">幸せな時間</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 16: Present Day -->
+        <div class="chapter" id="chapter-16" style="background-image: url('assets/illustrations/stories/daughters-adults.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">現在</div>
+                    <div class="chapter-text">
+                        二人の子育てを終え、<br><br>
+                        奈央も美久も<br>
+                        立派な社会人に。<br><br>
+                        私たちは、よくやったね。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('よくやった')">よくやった</button>
+                        <button class="choice-btn" onclick="showResponse('誇らしい')">誇らしい</button>
+                        <button class="choice-btn" onclick="showResponse('成長した')">成長した</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 17: Almost 60 -->
+        <div class="chapter" id="chapter-17" style="background-image: url('assets/illustrations/stories/mature-couple.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">還暦手前</div>
+                    <div class="chapter-text">
+                        気がつけば、<br>
+                        私たちも還暦手前。<br><br>
+                        白髪も増えたけれど、<br><br>
+                        君はいつまでも<br>
+                        美しいまま。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('時間が経った')">時間が経った</button>
+                        <button class="choice-btn" onclick="showResponse('まだまだ若い')">まだまだ若い</button>
+                        <button class="choice-btn" onclick="showResponse('一緒に歳を重ねた')">一緒に歳を重ねた</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 18: Future Together -->
+        <div class="chapter" id="chapter-18" style="background-image: url('assets/illustrations/stories/sunset-silhouette.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">これから</div>
+                    <div class="chapter-text">
+                        これからは、<br>
+                        二人でゆっくりしたいね。<br><br>
+                        夕日を見ながら、<br>
+                        穏やかな時間を過ごそう。<br><br>
+                        君と一緒なら、<br>
+                        どんな時間も特別だから。
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('そうだね')">そうだね</button>
+                        <button class="choice-btn" onclick="showResponse('楽しみ')">楽しみ</button>
+                        <button class="choice-btn" onclick="showResponse('一緒にいよう')">一緒にいよう</button>
+                    </div>
+                    <button class="next-btn" onclick="nextChapter()">次へ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 19: Final Message -->
+        <div class="chapter special-moment" id="chapter-19" style="background-image: url('assets/illustrations/stories/ocean-sunset.png')">
+            <div class="chapter-overlay">
+                <div class="chapter-content fade-in">
+                    <div class="chapter-title">愛を込めて</div>
+                    <div class="chapter-text">
+                        いつまでも仲良しでいてね。<br><br>
+                        <strong>愛する 由美 へ</strong><br><br>
+                        — 秀夫より —<br><br>
+                        <em>Happy Birthday<br>
+                        2026.2.13<br>
+                        世界王より</em>
+                    </div>
+                    <div class="button-group">
+                        <button class="choice-btn" onclick="showResponse('ありがとう')">ありがとう</button>
+                        <button class="choice-btn" onclick="showResponse('愛してる')">愛してる</button>
+                        <button class="choice-btn" onclick="showResponse('感動した')">感動した</button>
+                    </div>
+                    <button class="next-btn" onclick="restart()">もう一度見る</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentChapter = 1;
+        const totalChapters = 19;
+        let slideshowIntervals = [];
+
+        function nextChapter() {
+            if (currentChapter < totalChapters) {
+                document.getElementById(`chapter-${currentChapter}`).classList.remove('active');
+                currentChapter++;
+                const nextChapterEl = document.getElementById(`chapter-${currentChapter}`);
+                nextChapterEl.classList.add('active');
+                
+                // Add fade-in animation
+                const content = nextChapterEl.querySelector('.chapter-content');
+                if (content) {
+                    content.classList.remove('fade-in');
+                    setTimeout(() => content.classList.add('fade-in'), 50);
+                }
+                
+                // Start slideshow for chapters with multiple images
+                if (currentChapter === 9 || currentChapter === 10 || currentChapter === 12) {
+                    startSlideshow(currentChapter);
+                }
+            }
+        }
+
+        function showResponse(response) {
+            // Could add response feedback here
+            console.log('User selected:', response);
+        }
+
+        function restart() {
+            // Clear all slideshow intervals
+            slideshowIntervals.forEach(interval => clearInterval(interval));
+            slideshowIntervals = [];
+            
+            // Reset to first chapter
+            document.getElementById(`chapter-${currentChapter}`).classList.remove('active');
+            currentChapter = 1;
+            document.getElementById('chapter-1').classList.add('active');
+        }
+
+        function startSlideshow(chapterId) {
+            const chapter = document.getElementById(`chapter-${chapterId}`);
+            const slides = chapter.querySelectorAll('.slide-image');
+            
+            if (slides.length > 1) {
+                let currentSlide = 0;
+                const interval = setInterval(() => {
+                    slides[currentSlide].classList.remove('active');
+                    currentSlide = (currentSlide + 1) % slides.length;
+                    slides[currentSlide].classList.add('active');
+                }, 3000);
+                
+                slideshowIntervals.push(interval);
+            }
+        }
+
+        // Handle image load errors
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = document.querySelectorAll('.chapter, .slide-image');
+            images.forEach(img => {
+                const bgImage = img.style.backgroundImage;
+                if (bgImage) {
+                    const url = bgImage.slice(4, -1).replace(/"/g, '');
+                    const testImg = new Image();
+                    testImg.onerror = function() {
+                        img.style.backgroundImage = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                    };
+                    testImg.src = url;
+                }
+            });
+        });
+    </script>
+<script>
+
+(function() {
+    'use strict';
+    var allCh = document.querySelectorAll('.chapter');
+    var total = allCh.length;
+    if (typeof window.currentChapter === 'undefined') window.currentChapter = 0;
+
+    function showChapter(idx) {
+        for (var i = 0; i < allCh.length; i++) {
+            allCh[i].classList.remove('active');
+            allCh[i].classList.add('hidden');
+            allCh[i].style.opacity = '';
+            allCh[i].style.transform = '';
+            allCh[i].style.display = '';
+        }
+        var t = document.getElementById('chapter-' + idx);
+        if (t) {
+            t.classList.remove('hidden');
+            t.classList.add('active');
+            window.currentChapter = idx;
+            setTimeout(function() {
+                window.scrollTo(0, 0);
+                document.body.scrollTop = 0;
+                document.documentElement.scrollTop = 0;
+            }, 50);
+        }
+    }
+
+    window.nextChapter = function() {
+        if (window.currentChapter < total - 1) showChapter(window.currentChapter + 1);
+    };
+
+    window.selectChoice = function(chapterIndex, choiceIndex) {
+        var txt = '';
+        if (typeof responses !== 'undefined' && responses[chapterIndex])
+            txt = responses[chapterIndex][choiceIndex] || '';
+        var el = document.getElementById('chapter-' + window.currentChapter);
+        if (el) {
+            var b = el.querySelector('.choice-buttons');
+            if (b) b.style.display = 'none';
+            if (txt) {
+                var old = el.querySelectorAll('.emotion-response');
+                for (var r = 0; r < old.length; r++) old[r].remove();
+                var d = document.createElement('div');
+                d.className = 'emotion-response';
+                d.textContent = txt;
+                var c = el.querySelector('.chapter-content');
+                if (c) c.appendChild(d);
+            }
+        }
+        setTimeout(function() { window.nextChapter(); }, 2500);
+    };
+
+    window.restart = function() {
+        for (var i = 0; i < allCh.length; i++) {
+            var rs = allCh[i].querySelectorAll('.emotion-response');
+            for (var r = 0; r < rs.length; r++) rs[r].remove();
+            var b = allCh[i].querySelector('.choice-buttons');
+            if (b) b.style.display = '';
+        }
+        showChapter(0);
+    };
+
+    var imgs = document.querySelectorAll('.chapter-image');
+    for (var j = 0; j < imgs.length; j++) {
+        (function(img) {
+            function fb() {
+                img.style.display = 'none';
+                var f = img.nextElementSibling;
+                if (f && f.classList.contains('image-fallback')) f.style.display = 'flex';
+            }
+            img.addEventListener('error', fb);
+            if (img.complete && img.naturalWidth === 0 && img.src) fb();
+        })(imgs[j]);
+    }
+
+    showChapter(window.currentChapter || 0);
+    window.addEventListener('error', function(e) { console.warn('Error:', e.message); });
+    console.log('v1.4 patch loaded');
+})();
+
+</script>
+</body>
+</html>
